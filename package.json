@@ -45,6 +45,7 @@
   "build": {
     "appId": "com.emir.movtomp4",
     "npmRebuild": false,
+    "afterPack": "scripts/adhoc-sign.cjs",
     "productName": "MOV to MP4",
     "directories": {
       "output": "release"

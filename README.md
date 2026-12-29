@@ -66,7 +66,7 @@ pnpm run dist:win
 
 El instalador NSIS permite elegir la carpeta de instalación y crea accesos directos en escritorio y menú inicio.
 
-> El instalador de Windows no está firmado (sin certificado de código), así que SmartScreen puede mostrar una advertencia la primera vez: **Más información → Ejecutar de todas formas**. En macOS, al no estar firmada con cuenta de desarrollador de Apple, ábrela la primera vez con clic derecho → **Abrir**.
+> El instalador de Windows no está firmado (sin certificado de código), así que SmartScreen puede mostrar una advertencia la primera vez: **Más información → Ejecutar de todas formas**. En macOS la app lleva firma ad-hoc (sin cuenta de desarrollador de Apple): la primera vez intenta abrirla y luego ve a **Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente**.
 
 ## Aceleración por hardware (GPU)
 
