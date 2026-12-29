@@ -1,0 +1,455 @@
+/* MOV to MP4: solo lo que el kit de Patio (src/patio-ui) no trae.
+   Colores, radios, letra y tiempos salen siempre de las variables --pui-*. */
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  user-select: none;
+}
+
+.mv-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.mv-loading {
+  height: 100%;
+}
+
+/* Barra de arriba */
+.mv-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--pui-line);
+}
+
+.mv-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: var(--pui-text-lg);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.mv-brand > .pui-appmark {
+  margin-inline-end: 0.375rem;
+}
+
+.mv-brand > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--pui-fg-3);
+}
+
+/* Al cambiar entre MP4 y GIF, el nombre nuevo entra desde la flecha. */
+.mv-brand__format {
+  animation: mv-format var(--pui-t-3) var(--pui-ease);
+}
+
+@keyframes mv-format {
+  from {
+    opacity: 0;
+    transform: translateX(-0.375rem);
+  }
+}
+
+.mv-top__actions {
+  display: flex;
+  gap: 0.625rem;
+}
+
+.mv-cancel {
+  border-color: var(--pui-danger);
+}
+
+/* Cola a la izquierda, configuración a la derecha. Cada una se desliza por su lado. */
+.mv-body {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  min-height: 0;
+}
+
+@media (max-width: 860px) {
+  .mv-body {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+  }
+}
+
+.mv-main,
+.mv-settings {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pui-fog-2) transparent;
+}
+
+.mv-main {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+}
+
+.mv-empty {
+  flex: 1;
+}
+
+/* Estado de la cola */
+.mv-summary {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem 1rem;
+  padding: 1.25rem;
+  border-radius: var(--pui-r-md);
+  background: var(--pui-fog);
+  transition: background-color var(--pui-t-3);
+}
+
+.mv-summary[data-started] {
+  background: var(--pui-mist);
+  color: var(--pui-on-mist);
+}
+
+.mv-summary p {
+  margin: 0.125rem 0 0;
+}
+
+.mv-summary__pct {
+  font-size: var(--pui-text-2xl);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.mv-summary__bar {
+  grid-column: 1 / -1;
+}
+
+.mv-summary[data-started] .pui-progress {
+  background: var(--pui-mist-2);
+}
+
+.mv-listhead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.mv-listhead__actions {
+  display: flex;
+  margin-inline-end: -0.5rem;
+}
+
+.mv-main > .pui-list {
+  flex: none;
+}
+
+/* Un video de la cola */
+.mv-row {
+  position: relative;
+  display: grid;
+  grid-template: 'icon name status action' auto 'icon meta meta action' auto / auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 0.875rem;
+  row-gap: 0.125rem;
+  padding: 0.875rem 0.75rem 0.875rem 1rem;
+}
+
+.mv-row__icon {
+  grid-area: icon;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--pui-r-sm);
+  background: var(--pui-fog);
+  color: var(--pui-fg-2);
+  transition: background-color var(--pui-t-2), color var(--pui-t-2);
+}
+
+.mv-row__icon > svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.mv-row[data-status='converting'] .mv-row__icon {
+  background: var(--pui-mist);
+  color: var(--pui-on-mist);
+}
+
+.mv-row[data-status='completed'] .mv-row__icon {
+  background: var(--pui-ink);
+  color: var(--pui-on-ink);
+}
+
+.mv-row[data-status='error'] .mv-row__icon {
+  background: var(--pui-danger-soft);
+  color: var(--pui-on-danger-soft);
+}
+
+.mv-row__name {
+  grid-area: name;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mv-row__status {
+  grid-area: status;
+  display: flex;
+}
+
+.mv-row__meta {
+  grid-area: meta;
+  display: flex;
+  min-width: 0;
+  color: var(--pui-fg-3);
+  font-size: var(--pui-text-sm);
+  line-height: var(--pui-lead-sm);
+  letter-spacing: -0.006em;
+  white-space: nowrap;
+}
+
+.mv-row__meta > * + *::before {
+  content: '·';
+  margin-inline: 0.375rem;
+}
+
+.mv-row__pct {
+  color: var(--pui-fg);
+  font-weight: 600;
+}
+
+.mv-row__pct::before {
+  font-weight: 400;
+  color: var(--pui-fg-3);
+}
+
+.mv-row__action {
+  grid-area: action;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mv-row__error,
+.mv-row__bar {
+  grid-column: 2 / -1;
+  margin: 0.375rem 0 0;
+}
+
+.mv-row__error {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--pui-danger);
+  font-size: var(--pui-text-sm);
+  line-height: var(--pui-lead-sm);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.mv-row__bar {
+  margin: 0.5rem 0.25rem 0 0;
+}
+
+/* Ventana angosta: el estado baja a su propia línea y queda solo lo principal. */
+@container (max-width: 30rem) {
+  .mv-row {
+    grid-template: 'icon name action' auto 'icon meta action' auto 'icon status action' auto / auto minmax(0, 1fr) auto;
+  }
+  .mv-row__status {
+    margin-top: 0.25rem;
+  }
+  .mv-row__extra {
+    display: none;
+  }
+}
+
+/* Configuración */
+.mv-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-inline-start: 1px solid var(--pui-line);
+  background: var(--pui-bg-soft);
+}
+
+.mv-settings > * {
+  flex: none;
+}
+
+.mv-folder {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.mv-folder:focus-visible {
+  outline: 2px solid var(--pui-ink);
+  outline-offset: 2px;
+}
+
+.mv-folder > svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--pui-fg-3);
+}
+
+.mv-folder__path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--pui-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mv-folder__path[data-empty] {
+  color: var(--pui-fg-3);
+}
+
+.mv-folder__cta {
+  flex: none;
+  color: var(--pui-ink);
+  font-size: var(--pui-text-sm);
+  font-weight: 600;
+}
+
+.mv-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--pui-text-sm);
+  cursor: pointer;
+}
+
+.mv-presets {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.mv-presets > .pui-chip {
+  flex: 1;
+  padding-inline: 0.25rem;
+}
+
+.mv-options {
+  display: grid;
+  font-size: var(--pui-text-sm);
+  font-weight: 500;
+}
+
+.mv-options > * + * {
+  border-top: 1px solid var(--pui-line);
+}
+
+.mv-options > .pui-choice {
+  min-height: 3rem;
+}
+
+.mv-options .pui-choice__hint {
+  font-weight: 400;
+}
+
+.mv-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+}
+
+.mv-option .pui-stepper {
+  background: var(--pui-fog);
+}
+
+.mv-option .pui-stepper > .pui-iconbtn {
+  --_s: 2rem;
+}
+
+.mv-option .pui-stepper__value {
+  min-width: 1.25rem;
+  padding: 0;
+}
+
+.mv-engine {
+  margin: 0;
+  color: var(--pui-fg-3);
+  font-size: var(--pui-text-sm);
+  line-height: var(--pui-lead-sm);
+}
+
+.mv-engine strong {
+  color: var(--pui-fg-2);
+  font-weight: 600;
+}
+
+/* Pie: versión y enlace a Patio Apps */
+.mv-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 2.5rem;
+  padding-inline: 1.5rem;
+  border-top: 1px solid var(--pui-line);
+  color: var(--pui-fg-3);
+  font-size: var(--pui-text-xs);
+  letter-spacing: 0;
+}
+
+.mv-patio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-inline-end: -0.25rem;
+  border: 0;
+  border-radius: var(--pui-r-xs);
+  background: none;
+  cursor: pointer;
+}
+
+.mv-patio strong {
+  color: var(--pui-ink);
+  font-weight: 600;
+}
+
+.mv-patio:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.mv-patio > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}

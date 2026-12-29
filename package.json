@@ -1,6 +1,6 @@
 {
   "name": "mov-to-mp4",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Conversor local de video .mov a .mp4 (Electron + React + FFmpeg)",
   "author": "jpprogrammer1 | https://www.linkedin.com/in/juan-pablo-f-23a940180",
   "license": "MIT",
@@ -35,6 +35,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "electron": "^33.4.11",
     "electron-builder": "^25.1.8",
+    "lucide-react": "^1.96.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "typescript": "^5.7.2",

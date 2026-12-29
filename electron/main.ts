@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, dialog, nativeTheme, shell } from 'electron'
 import path from 'node:path'
 import fs from 'node:fs'
 import { ConversionManager } from './converter'
@@ -25,19 +25,29 @@ const SUPPORTED_EXTENSIONS = ['.mov'] // Extend here for future formats (avi, mk
 let mainWindow: BrowserWindow | null = null
 let manager: ConversionManager | null = null
 
+/** Same color as the page (--pui-bg), so the window doesn't flash while it loads. */
+function windowBackground(): string {
+  return nativeTheme.shouldUseDarkColors ? '#11140f' : '#ffffff'
+}
+
 function createWindow(): void {
   mainWindow = new BrowserWindow({
-    width: 1000,
-    height: 720,
+    width: 1040,
+    height: 760,
     minWidth: 720,
     minHeight: 520,
-    title: 'MOV → MP4',
-    backgroundColor: '#0f1513',
+    title: 'MOV to MP4',
+    backgroundColor: windowBackground(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
     },
+  })
+
+  // On macOS the app stays open without a window: don't send progress to a closed one.
+  mainWindow.on('closed', () => {
+    mainWindow = null
   })
 
   manager = new ConversionManager((update: ProgressUpdate) => {
@@ -70,7 +80,7 @@ async function buildPickedFile(inputPath: string): Promise<PickedFile> {
 function registerIpc(): void {
   ipcMain.handle('files:pick', async (): Promise<PickedFile[]> => {
     const result = await dialog.showOpenDialog(mainWindow!, {
-      title: 'Selecciona archivos .mov',
+      title: 'Elegí archivos .mov',
       properties: ['openFile', 'multiSelections'],
       filters: [{ name: 'Videos QuickTime', extensions: ['mov'] }],
     })
@@ -80,7 +90,7 @@ function registerIpc(): void {
 
   ipcMain.handle('folder:pick', async (_e, _kind: 'input' | 'output'): Promise<string | null> => {
     const result = await dialog.showOpenDialog(mainWindow!, {
-      title: 'Selecciona una carpeta',
+      title: 'Elegí una carpeta',
       properties: ['openDirectory', 'createDirectory'],
     })
     if (result.canceled || result.filePaths.length === 0) return null
@@ -142,12 +152,16 @@ function registerIpc(): void {
 app.setAboutPanelOptions({
   applicationName: 'MOV to MP4',
   applicationVersion: app.getVersion(),
-  credits: 'Una app de Patio Apps — hecha en Mendoza.\npatioapps.com',
+  credits: 'Una app de Patio Apps, hecha en Mendoza.\npatioapps.com',
   copyright: '© 2026 Patio Apps',
   website: PATIO_APPS_URL,
 })
 
 app.whenReady().then(() => {
+  nativeTheme.on('updated', () => {
+    for (const win of BrowserWindow.getAllWindows()) win.setBackgroundColor(windowBackground())
+  })
+
   registerIpc()
   createWindow()
 

@@ -1,4 +1,4 @@
-# MOV → MP4
+# MOV to MP4
 
 Conversor de video **100 % local** para transformar archivos `.mov` a `.mp4`. Nada se sube a internet: la conversión usa la CPU (y la GPU cuando está disponible) de tu propia máquina mediante FFmpeg.
 
@@ -93,11 +93,21 @@ mov-to-mp4/
 ├── shared/types.ts    # Tipos compartidos entre main y renderer
 ├── src/               # Interfaz React
 │   ├── App.tsx
+│   ├── app.css        # Lo propio de esta app
+│   ├── patio-ui/      # Kit visual de Patio Apps (se copia sin editar)
 │   ├── hooks/useConverter.ts
-│   ├── components/     # FileRow, SettingsPanel, StatusBadge
+│   ├── components/     # AppMark, FileRow, QueueSummary, SettingsPanel
 │   └── lib/format.ts   # Formato de tamaño, duración y ETA
 └── package.json
 ```
+
+## Interfaz
+
+Usa el kit visual **Patio UI 1.1.0**, copiado en `src/patio-ui/`: colores, letra Inter (incluida, funciona sin conexión), botones, tarjetas y formularios. Las reglas están en `src/patio-ui/GUIA.md`. Para actualizarlo, se reemplazan `css/`, `fonts/`, `react/base.tsx` y `react/inputs.tsx` por los de la versión nueva; no se editan acá. El resto del kit de React pide React 19 y esta app no lo usa.
+
+- El tema claro u oscuro sigue al del sistema (`data-theme="auto"` en `index.html`).
+- Los íconos son de Lucide (`lucide-react`).
+- El ícono de la app se dibuja en `build/icon.svg`; `build/icon.png` (1024 px) es el que usa `electron-builder`.
 
 ## Cómo se comunican frontend y backend
 
