@@ -1,4 +1,4 @@
-# MOV → MP4
+# MOV to MP4
 
 Conversor de video **100 % local** para transformar archivos `.mov` a `.mp4`. Nada se sube a internet: la conversión usa la CPU (y la GPU cuando está disponible) de tu propia máquina mediante FFmpeg.
 
@@ -66,7 +66,7 @@ pnpm run dist:win
 
 El instalador NSIS permite elegir la carpeta de instalación y crea accesos directos en escritorio y menú inicio.
 
-> El instalador de Windows no está firmado (sin certificado de código), así que SmartScreen puede mostrar una advertencia la primera vez: **Más información → Ejecutar de todas formas**. En macOS, al no estar firmada con cuenta de desarrollador de Apple, ábrela la primera vez con clic derecho → **Abrir**.
+> El instalador de Windows no está firmado (sin certificado de código), así que SmartScreen puede mostrar una advertencia la primera vez: **Más información → Ejecutar de todas formas**. En macOS la app lleva firma ad-hoc (sin cuenta de desarrollador de Apple): la primera vez intenta abrirla y luego ve a **Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente**.
 
 ## Aceleración por hardware (GPU)
 
@@ -93,11 +93,21 @@ mov-to-mp4/
 ├── shared/types.ts    # Tipos compartidos entre main y renderer
 ├── src/               # Interfaz React
 │   ├── App.tsx
+│   ├── app.css        # Lo propio de esta app
+│   ├── patio-ui/      # Kit visual de Patio Apps (se copia sin editar)
 │   ├── hooks/useConverter.ts
-│   ├── components/     # FileRow, SettingsPanel, StatusBadge
+│   ├── components/     # AppMark, FileRow, QueueSummary, SettingsPanel
 │   └── lib/format.ts   # Formato de tamaño, duración y ETA
 └── package.json
 ```
+
+## Interfaz
+
+Usa el kit visual **Patio UI 1.1.0**, copiado en `src/patio-ui/`: colores, letra Inter (incluida, funciona sin conexión), botones, tarjetas y formularios. Las reglas están en `src/patio-ui/GUIA.md`. Para actualizarlo, se reemplazan `css/`, `fonts/`, `react/base.tsx` y `react/inputs.tsx` por los de la versión nueva; no se editan acá. El resto del kit de React pide React 19 y esta app no lo usa.
+
+- El tema claro u oscuro sigue al del sistema (`data-theme="auto"` en `index.html`).
+- Los íconos son de Lucide (`lucide-react`).
+- El ícono de la app se dibuja en `build/icon.svg`; `build/icon.png` (1024 px) es el que usa `electron-builder`.
 
 ## Cómo se comunican frontend y backend
 

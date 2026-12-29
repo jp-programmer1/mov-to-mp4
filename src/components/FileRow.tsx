@@ -1,6 +1,7 @@
-import type { VideoJob } from '../../shared/types'
-import { formatDuration, formatEta, formatSize } from '../lib/format'
-import StatusBadge from './StatusBadge'
+import { Check, CircleAlert, Film, FolderOpen, X } from 'lucide-react'
+import type { JobStatus, VideoJob } from '../../shared/types'
+import { baseName, explainError, formatDuration, formatEta, formatSize, formatSpeed } from '../lib/format'
+import { Badge, Button, IconButton, Progress, type Tone } from '../patio-ui/react/base'
 
 interface Props {
   job: VideoJob
@@ -9,73 +10,85 @@ interface Props {
   onReveal: (path: string) => void
 }
 
+const STATUS: Record<JobStatus, { label: string; tone?: Tone; Icon: typeof Film }> = {
+  pending: { label: 'Pendiente', Icon: Film },
+  converting: { label: 'Convirtiendo', tone: 'info', Icon: Film },
+  completed: { label: 'Completado', tone: 'ok', Icon: Check },
+  error: { label: 'Error', tone: 'danger', Icon: CircleAlert },
+}
+
 export default function FileRow({ job, onRemove, onCancel, onReveal }: Props) {
-  const showBar = job.status === 'converting' || job.status === 'completed'
+  const { label, tone, Icon } = STATUS[job.status]
+  const eta = formatEta(job.etaSec)
 
   return (
-    <div className={`row row-${job.status}`}>
-      <div className="row-main">
-        <div className="row-head">
-          <span className="row-name" title={job.inputPath}>
-            {job.fileName}
+    <li className="mv-row" data-status={job.status}>
+      <span className="mv-row__icon" aria-hidden="true">
+        <Icon />
+      </span>
+
+      <span className="mv-row__name" title={job.inputPath}>
+        {job.fileName}
+      </span>
+
+      <span className="mv-row__status">
+        <Badge tone={tone}>{label}</Badge>
+      </span>
+
+      <div className="mv-row__meta pui-num">
+        <span>{formatSize(job.size)}</span>
+        <span>{formatDuration(job.durationSec)}</span>
+        {job.status === 'converting' && (
+          <>
+            <span className="mv-row__pct">{Math.round(job.progress)} %</span>
+            {eta && <span>{eta === '1 s' ? 'Falta' : 'Faltan'} {eta}</span>}
+            {job.speed != null && (
+              <span className="mv-row__extra" title="Velocidad de conversión">
+                {formatSpeed(job.speed, 1)}
+              </span>
+            )}
+          </>
+        )}
+        {job.status === 'completed' && job.outputPath && (
+          <span className="mv-row__extra pui-truncate" title={job.outputPath}>
+            {baseName(job.outputPath)}
           </span>
-          <StatusBadge status={job.status} />
-        </div>
-
-        <div className="row-meta">
-          <span>{formatSize(job.size)}</span>
-          <span>·</span>
-          <span>{formatDuration(job.durationSec)}</span>
-          {job.status === 'converting' && (
-            <>
-              <span>·</span>
-              <span>{Math.round(job.progress)}%</span>
-              <span>·</span>
-              <span>Restante: {formatEta(job.etaSec)}</span>
-              {job.speed != null && (
-                <>
-                  <span>·</span>
-                  <span>{job.speed.toFixed(1)}x</span>
-                </>
-              )}
-            </>
-          )}
-          {job.status === 'error' && job.error && (
-            <span className="row-error" title={job.error}>
-              {job.error}
-            </span>
-          )}
-        </div>
-
-        {showBar && (
-          <div className="progress">
-            <div
-              className={`progress-fill ${job.status === 'completed' ? 'done' : ''}`}
-              style={{ width: `${job.status === 'completed' ? 100 : job.progress}%` }}
-            />
-          </div>
         )}
       </div>
 
-      <div className="row-actions">
+      <div className="mv-row__action">
         {job.status === 'converting' ? (
-          <button className="icon-btn" onClick={() => onCancel(job.id)} title="Cancelar">
-            Cancelar
-          </button>
+          <IconButton label={`Cancelar ${job.fileName}`} title="Cancelar" onClick={() => onCancel(job.id)}>
+            <X />
+          </IconButton>
         ) : job.status === 'completed' && job.outputPath ? (
-          <button
-            className="icon-btn"
+          <Button
+            variant="ghost"
+            size="sm"
+            title="Mostrar archivo en su carpeta"
             onClick={() => onReveal(job.outputPath!)}
-            title="Mostrar archivo"
           >
+            <FolderOpen />
             Mostrar
-          </button>
+          </Button>
         ) : (
-          <button className="icon-btn" onClick={() => onRemove(job.id)} title="Quitar">
-            Quitar
-          </button>
+          <IconButton label={`Quitar ${job.fileName}`} title="Quitar de la lista" onClick={() => onRemove(job.id)}>
+            <X />
+          </IconButton>
         )}
       </div>
-    </div>
+
+      {job.status === 'error' && job.error && (
+        <p className="mv-row__error" title={job.error}>
+          {explainError(job.error)}
+        </p>
+      )}
+
+      {job.status === 'converting' && (
+        <div className="mv-row__bar">
+          <Progress value={job.progress} label={`Avance de ${job.fileName}`} thin />
+        </div>
+      )}
+    </li>
   )
 }
